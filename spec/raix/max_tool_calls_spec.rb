@@ -302,6 +302,36 @@ RSpec.describe Raix::ChatCompletion, "max_tool_calls enforcement" do
     end
   end
 
+  context "when the limit comes from Raix.configure" do
+    let(:default_limit) { Raix::Configuration::DEFAULT_MAX_TOOL_CALLS }
+    let(:behavior) do
+      lambda do |_chat, n|
+        n == 1 ? tool_call_message(:do_work, count: default_limit + 1) : final_message("done")
+      end
+    end
+
+    around do |example|
+      original = Raix.configuration.max_tool_calls
+      example.run
+    ensure
+      Raix.configuration.max_tool_calls = original
+    end
+
+    it "stops at that limit" do
+      Raix.configure { |config| config.max_tool_calls = 3 }
+
+      expect(probe.chat_completion).to eq("done")
+      expect(probe.work_executions).to eq(3)
+    end
+
+    it "uses the default limit when it is nil" do
+      Raix.configure { |config| config.max_tool_calls = nil }
+
+      expect(probe.chat_completion).to eq("done")
+      expect(probe.work_executions).to eq(default_limit)
+    end
+  end
+
   context "when a single response packs several parallel tool calls" do
     let(:behavior) do
       lambda do |_chat, n|

@@ -133,7 +133,7 @@ module Raix
       end
 
       # Set max_tool_calls from parameter or configuration default
-      self.max_tool_calls = max_tool_calls || configuration.max_tool_calls
+      self.max_tool_calls = max_tool_calls || configuration.max_tool_calls || Configuration::DEFAULT_MAX_TOOL_CALLS
 
       # Track tool call count
       tool_call_count = 0

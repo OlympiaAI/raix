@@ -1,5 +1,13 @@
 ## [Unreleased]
 
+### Fixed
+
+- Classes now use `model`, `max_tokens`, `max_completion_tokens`, `max_tool_calls` and
+  `ruby_llm_config` from `Raix.configure` when they don't set their own. Before, every
+  class had its own copy of the defaults and ignored the global value (#39). If your app
+  already sets one of these globally, its requests will start to use it. `nil` counts
+  too, except for `max_tool_calls`, where it means the default of 25.
+
 ## [3.0.0] - 2026-09-20
 
 Raix now requires `ruby_llm ~> 2.0`. RubyLLM 1.x is no longer supported.
